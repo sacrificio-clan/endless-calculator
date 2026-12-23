@@ -82,7 +82,7 @@
   <header>
     <div class="eyebrow">RPG Simulator · Endless Mode</div>
     <h1>ENDLESS CALCULATOR</h1>
-    <p class="subtitle">Estimate boss health, Endless difficulty and coin rewards. Boss encounters are calculated every 10 waves.</p>
+    <p class="subtitle">Estimate boss health, Endless difficulty and the coin reward for an individual wave.</p>
   </header>
 
   <div class="grid">
@@ -121,8 +121,8 @@
       </div>
       <div class="panel-body">
         <label class="field">
-          <span class="field-label">Reached boss wave <small>multiples of 10</small></span>
-          <input id="coinsWave" type="number" min="10" max="1000000" step="10" value="10" inputmode="numeric">
+          <span class="field-label">Wave</span>
+          <input id="coinsWave" type="number" min="1" max="1000000" step="1" value="10" inputmode="numeric">
         </label>
         <div class="toggle-list">
           <label class="toggle"><input id="weekendBonus" type="checkbox"><span class="toggle-text"><span>Weekend bonus</span><span>×1.5</span></span></label>
@@ -130,10 +130,9 @@
         </div>
         <div class="multiplier-pill">Active coin multiplier: <strong id="coinMultiplier">×1</strong></div>
         <div class="results" aria-live="polite">
-          <div class="result main"><div class="result-label">Total coins from boss waves up to this wave</div><div class="result-value" id="totalCoins">3</div><div class="result-note" id="totalCoinsBase">Base total: 3 coins</div></div>
-          <div class="result"><div class="result-label">Coins earned at this boss wave</div><div class="result-value small" id="waveCoins">3</div><div class="result-note" id="waveCoinsBase">Base reward for wave 10: 3 coins</div></div>
+          <div class="result main"><div class="result-label">Coins earned at this wave</div><div class="result-value" id="waveCoins">52.5</div><div class="result-note" id="waveCoinsBase">Base reward at wave 10: 52.5 coins</div></div>
         </div>
-        <p class="formula"><strong>Model:</strong> <code>Coins at boss wave W = 50 + W ÷ 4</code><br>Total through wave W = <code>50n + 1.25n(n + 1)</code>, where <code>n = W ÷ 10</code> (number of boss rewards).</p>
+        <p class="formula"><strong>Model:</strong> <code>Coins at wave W = 50 + W ÷ 4</code>. This is the individual reward for the selected wave, not a cumulative total.</p>
       </div>
     </section>
   </div>
@@ -150,9 +149,8 @@
 
   const normalizeWave = (input) => {
     let wave = Number.parseInt(input.value, 10);
-    if (!Number.isFinite(wave) || wave < 10) wave = 10;
-    wave = Math.round(wave / 10) * 10;
-    wave = Math.min(1000000, Math.max(10, wave));
+    if (!Number.isFinite(wave) || wave < 1) wave = 1;
+    wave = Math.min(1000000, Math.max(1, wave));
     input.value = String(wave);
     return wave;
   };
@@ -180,11 +178,7 @@
     const unit = bossHealthUnits.find(({ divisor }) => healthInBillions >= divisor) || bossHealthUnits[bossHealthUnits.length - 1];
     return `${fmt(healthInBillions / unit.divisor, 3)}${unit.suffix}`;
   };
-  const coinsAtBossWave = (wave) => 50 + wave / 4;
-  const totalCoinsAt = (wave) => {
-    const bossCount = Math.floor(wave / 10);
-    return 50 * bossCount + 1.25 * bossCount * (bossCount + 1);
-  };
+  const coinsAtWave = (wave) => 50 + wave / 4;
   const multiplier = () => ($('weekendBonus').checked ? 1.5 : 1) * ($('doubleCoins').checked ? 2 : 1);
 
   function updateBoss() {
@@ -202,13 +196,10 @@
   function updateCoins() {
     const wave = normalizeWave(coinsWaveInput);
     const mult = multiplier();
-    const totalBase = totalCoinsAt(wave);
-    const waveBase = coinsAtBossWave(wave);
+    const waveBase = coinsAtWave(wave);
     $('coinMultiplier').textContent = `×${fmt(mult, 2)}`;
-    $('totalCoins').textContent = fmt(totalBase * mult, 2);
-    $('totalCoinsBase').textContent = `Base total: ${fmtCoins(totalBase)}${mult !== 1 ? ` · with bonuses: ${fmtCoins(totalBase * mult)}` : ''}`;
     $('waveCoins').textContent = fmt(waveBase * mult, 2);
-    $('waveCoinsBase').textContent = `Base reward for wave ${fmt(wave)}: ${fmtCoins(waveBase)}${mult !== 1 ? ` · with bonuses: ${fmtCoins(waveBase * mult)}` : ''}`;
+    $('waveCoinsBase').textContent = `Base reward at wave ${fmt(wave)}: ${fmtCoins(waveBase)}${mult !== 1 ? ` · with bonuses: ${fmtCoins(waveBase * mult)}` : ''}`;
   }
 
   document.querySelectorAll('#playerChoices button').forEach((button) => {
