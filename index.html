@@ -130,15 +130,15 @@
         </div>
         <div class="multiplier-pill">Active coin multiplier: <strong id="coinMultiplier">×1</strong></div>
         <div class="results" aria-live="polite">
-          <div class="result main"><div class="result-label">Total coins up to this wave</div><div class="result-value" id="totalCoins">3</div><div class="result-note" id="totalCoinsBase">Base total: 3 coins</div></div>
+          <div class="result main"><div class="result-label">Total coins from boss waves up to this wave</div><div class="result-value" id="totalCoins">3</div><div class="result-note" id="totalCoinsBase">Base total: 3 coins</div></div>
           <div class="result"><div class="result-label">Coins earned at this boss wave</div><div class="result-value small" id="waveCoins">3</div><div class="result-note" id="waveCoinsBase">Base reward for wave 10: 3 coins</div></div>
         </div>
-        <p class="formula"><strong>Model:</strong> <code>Total = 3 × W × (W + 10) ÷ 200</code><br>Coins at this boss wave = <code>Total(W) − Total(W − 10)</code>.</p>
+        <p class="formula"><strong>Model:</strong> <code>Coins at boss wave W = 50 + W ÷ 4</code><br>Total through wave W = <code>50n + 1.25n(n + 1)</code>, where <code>n = W ÷ 10</code> (number of boss rewards).</p>
       </div>
     </section>
   </div>
 
-  <div class="note"><strong>Note:</strong> These are estimates based on observed Endless values: 300B base boss health, a 1.25 difficulty coefficient, factorial player scaling (P! = 1, 2, 6, 24 for 1–4 players), +1% per wave and +10% after each boss. Coin multipliers are applied together when both options are selected. Actual game rounding may differ.</div>
+  <div class="note"><strong>Note:</strong> These are estimates based on observed Endless values: 300B base boss health, a 1.25 difficulty coefficient, factorial player scaling (P! = 1, 2, 6, 24 for 1–4 players), +1% per wave and +10% after each boss. Each boss wave (every 10 waves) awards <code>50 + wave ÷ 4</code> coins. Coin multipliers are applied together when both options are selected. Actual game rounding may differ.</div>
   <footer>Fan-made calculator · RPG Simulator · Not an official game tool</footer>
 </main>
 <script>
@@ -180,7 +180,11 @@
     const unit = bossHealthUnits.find(({ divisor }) => healthInBillions >= divisor) || bossHealthUnits[bossHealthUnits.length - 1];
     return `${fmt(healthInBillions / unit.divisor, 3)}${unit.suffix}`;
   };
-  const totalCoinsAt = (wave) => 3 * wave * (wave + 10) / 200;
+  const coinsAtBossWave = (wave) => 50 + wave / 4;
+  const totalCoinsAt = (wave) => {
+    const bossCount = Math.floor(wave / 10);
+    return 50 * bossCount + 1.25 * bossCount * (bossCount + 1);
+  };
   const multiplier = () => ($('weekendBonus').checked ? 1.5 : 1) * ($('doubleCoins').checked ? 2 : 1);
 
   function updateBoss() {
@@ -199,8 +203,7 @@
     const wave = normalizeWave(coinsWaveInput);
     const mult = multiplier();
     const totalBase = totalCoinsAt(wave);
-    const previousTotal = totalCoinsAt(wave - 10);
-    const waveBase = totalBase - previousTotal;
+    const waveBase = coinsAtBossWave(wave);
     $('coinMultiplier').textContent = `×${fmt(mult, 2)}`;
     $('totalCoins').textContent = fmt(totalBase * mult, 2);
     $('totalCoinsBase').textContent = `Base total: ${fmtCoins(totalBase)}${mult !== 1 ? ` · with bonuses: ${fmtCoins(totalBase * mult)}` : ''}`;
