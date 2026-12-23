@@ -121,8 +121,8 @@
       </div>
       <div class="panel-body">
         <label class="field">
-          <span class="field-label">Wave</span>
-          <input id="coinsWave" type="number" min="1" max="1000000" step="1" value="10" inputmode="numeric">
+          <span class="field-label">Reached boss wave <small>multiples of 10</small></span>
+          <input id="coinsWave" type="number" min="10" max="1000000" step="10" value="10" inputmode="numeric">
         </label>
         <div class="toggle-list">
           <label class="toggle"><input id="weekendBonus" type="checkbox"><span class="toggle-text"><span>Weekend bonus</span><span>×1.5</span></span></label>
@@ -149,8 +149,9 @@
 
   const normalizeWave = (input) => {
     let wave = Number.parseInt(input.value, 10);
-    if (!Number.isFinite(wave) || wave < 1) wave = 1;
-    wave = Math.min(1000000, Math.max(1, wave));
+    if (!Number.isFinite(wave) || wave < 10) wave = 10;
+    wave = Math.round(wave / 10) * 10;
+    wave = Math.min(1000000, Math.max(10, wave));
     input.value = String(wave);
     return wave;
   };
